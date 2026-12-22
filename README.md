@@ -64,7 +64,7 @@ jupyter notebook ai_agent.ipynb
 ## Usage
 
 1.  Open `ai_agent.ipynb` in Jupyter Notebook
-2.  Configure your Groq API key (or OpenAI API key) in the user created .env file or directly on notebook
+2.  Put your Groq API key in a `.env` file as `GROQ_API_KEY=...`
 3.  Run the cells sequentially to initialize the agent
 4.  Input your insurance-related questions in Turkish
 5.  The system will retrieve relevant information and generate accurate responses
@@ -79,57 +79,36 @@ jupyter notebook ai_agent.ipynb
 
 ## Performance & Benchmarking
 
-The system's performance metrics are stored in `benchmark_results.json`. The agent has been evaluated on multiple dimensions using 50 diverse insurance-related questions.
+The agent is evaluated on 50 Turkish questions (15 easy, 20 medium, 15 hard; 10 of the hard ones are out of scope for the booklet). Results are written to `benchmark_results.json`.
 
 ### Evaluation Metrics
 
--   **Correctness**: Accuracy of information retrieved from policy documents
--   **Completeness**: Coverage of all aspects of the question
--   **Retrieval Quality**: How well retrieved chunks match the query
--   **Response Time**: Average latency to generate answers
--   **Hallucination Rate**: Frequency of fabricated information
+-   **Correctness**: An LLM judge (`llama-3.3-70b-versatile`) compares each answer with the reference answer: 1, 0.5 or 0
+-   **Hallucination Rate**: Share of answers the judge finds stating a fact, number or limit that the retrieved excerpts do not support
+-   **Keyword Coverage**: Share of the question's keywords that appear in the answer
+-   **Response Time**: Average time per question, including every agent step
 
-### Benchmark Results (Groq Llama-3.3-70B)
+Questions that fail with an error count as 0.
 
-```
-Total Questions: 50
+### Benchmark Results
 
-OVERALL METRICS:
-   Correctness:        70.0%
-   Completeness:       65.3%
-   Retrieval Quality:  58.4%
-   Avg Response Time:  29.93s
-   Hallucination Rate: 0.0%
+To be re-measured. The numbers published earlier (70% correctness, 0% hallucination) came from a scorer that gave every answer a fixed 0.7 and only looked for hedge words, and they were labelled with the wrong model. The `benchmark_results.json` in the repo is from that run. Run the benchmark cells in the notebook to get real numbers.
 
-PERFORMANCE BY DIFFICULTY:
-  Easy   (15 questions):  70.0%
-  Medium (20 questions):  70.0%
-  Hard   (15 questions):  70.0%
+### Question Categories
 
-```
-
-### Query Categories Tested
-
--   Policy coverage questions (Teminat sorguları)
--   Premium calculations (Prim hesaplamaları)
--   Claims procedures (Hasar süreçleri)
--   Coverage limitations and exclusions (İstisnalar)
--   Comparison queries (Farklılık sorguları)
-
-The system demonstrates **consistent 70% accuracy** across all difficulty levels with **zero hallucination**, ensuring reliable information delivery. Full benchmark details available in `benchmark_results.json`.
+-   Coverage (kapsam)
+-   Limits (limit)
+-   Procedures (prosedür)
+-   Exclusions (istisna)
+-   Services (hizmet)
+-   Out of scope (questions the booklet does not answer)
 
 ##  Technical Stack
 
--   **NLP Framework**: LangChain for agent orchestration
--   **LLM Backend**: Groq Llama-3.3-70B (primary), OpenAI GPT models (alternative)
--   **Vector Database**: FAISS / ChromaDB for semantic search
--   **Document Processing**: PyPDF2, pdfplumber for PDF extraction
--   **Embeddings**: OpenAI Ada-002 / Sentence Transformers
--   **Text Splitting**: RecursiveCharacterTextSplitter
-
-### Known Limitations
-
-**Google Gemini API Compatibility Issue**: This project currently does not support Google Gemini models due to API integration challenges and rate limiting constraints encountered during development. So benchmark comparison between Groq Llama-3.3-70B and Google Gemini is not completed
+-   **LLM**: Groq `llama-3.1-8b-instant` in a ReAct loop (Thought, Action, Observation)
+-   **Vector Database**: ChromaDB, saved to `chroma_db/` (delete it after changing the PDF)
+-   **Document Processing**: LangChain `PyPDFLoader` and `RecursiveCharacterTextSplitter`
+-   **Embeddings**: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
 
 ##  Documentation
 
